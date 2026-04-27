@@ -1,5 +1,6 @@
 package org.game.mini_project_1.controller;
 
+import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
 import org.game.mini_project_1.modal.Todo;
 import org.game.mini_project_1.repository.TodoRepository;
@@ -16,12 +17,19 @@ public class TodoController {
 
     @Autowired
     private TodoRepository todoRepository;
-
     @GetMapping
-    public String listTodos(Model model) {
+    public String listTodos(Model model, HttpSession session,
+                            @RequestParam(value = "owner", required = false) String owner) {
+        if (owner != null && !owner.isEmpty()) {
+            session.setAttribute("ownerName", owner);
+        }
+        String ownerName = (String) session.getAttribute("ownerName");
+        model.addAttribute("owner", ownerName != null ? ownerName : "Guest");
         model.addAttribute("todos", todoRepository.findAll());
         if (!model.containsAttribute("todo")) {
-            model.addAttribute("todo", new Todo());
+            Todo newTodo = new Todo();
+            newTodo.setStatus("PENDING");
+            model.addAttribute("todo", newTodo);
         }
         return "todo-list";
     }
